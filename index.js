@@ -72,10 +72,10 @@ client.on('interactionCreate', async interaction => {
   if (interaction.isChatInputCommand() && interaction.commandName === 'rules-panel') {
     const embed = new EmbedBuilder()
       .setColor(LIGHT_BLUE)
-      .setTitle('7rt City CFW')
-      .setDescription('قوانين سيرفر 7رت سيتي، الرجاء قراءة جميع القوانين لعدم التعرض للعقوبات')
+      .setTitle('Hrt City CFW')
+      .setDescription('قوانين سيرفر حرت سيتي، الرجاء قراءة جميع القوانين لعدم التعرض للعقوبات')
       .setImage(BANNER_URL)
-      .setFooter({ text: '7rt City CFW © 2026 — ALL RIGHTS RESERVED.' });
+      .setFooter({ text: 'Hrt City CFW © 2026 — ALL RIGHTS RESERVED.' });
 
     return interaction.reply({
       embeds: [embed],
