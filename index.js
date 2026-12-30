@@ -32,6 +32,24 @@ const rulesData = JSON.parse(
 
 const client = new Client({ intents: [GatewayIntentBits.Guilds] });
 
+function splitTextForEmbeds(text, maxLen = 3800) {
+  const parts = [];
+  let current = '';
+
+  for (const line of text.split('\n')) {
+    const candidate = current ? `${current}\n${line}` : line;
+    if (candidate.length > maxLen) {
+      if (current) parts.push(current);
+      current = line.slice(0, maxLen);
+    } else {
+      current = candidate;
+    }
+  }
+
+  if (current) parts.push(current);
+  return parts.length ? parts : [''];
+}
+
 function buildRulesMenu() {
   const options = Object.entries(rulesData).slice(0, 25).map(([value, item]) => ({
     label: item.label.slice(0, 100),
@@ -90,14 +108,18 @@ client.on('interactionCreate', async interaction => {
       return interaction.reply({ content: 'القاعدة غير موجودة.', flags: MessageFlags.Ephemeral });
     }
 
-    const embed = new EmbedBuilder()
-      .setColor(LIGHT_BLUE)
-      .setTitle(rule.title)
-      .setDescription(rule.content.slice(0, 4000))
-      .setTimestamp();
+    const chunks = splitTextForEmbeds(rule.content);
+    const embeds = chunks.slice(0, 10).map((chunk, idx) => {
+      const embed = new EmbedBuilder()
+        .setColor(LIGHT_BLUE)
+        .setTitle(chunks.length > 1 ? `${rule.title} (${idx + 1}/${chunks.length})` : rule.title)
+        .setDescription(chunk);
+      if (idx === chunks.length - 1) embed.setTimestamp();
+      return embed;
+    });
 
     return interaction.reply({
-      embeds: [embed],
+      embeds,
       flags: MessageFlags.Ephemeral,
     });
   }
